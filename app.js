@@ -199,7 +199,7 @@ const K_TASKS = [
       why: `Koffeinet halveras ungefär var femte timme. Druckit kl ${e} har det hunnit brytas ner mycket mer vid läggdags än druckit kl ${s}.`, miss: 'Det spelar roll <i>när</i> du dricker – inte bara att du dricker. Mindre koffein kvar = lättare att somna.' }; },
   () => { const s = pick([17, 18]); const pre = BASE(); delete pre.slots[18]; pre.slots[s] = 'energi'; pre.slots[19] = 'middag';
     return { pre, change: (ev) => { ev.slots[s] = 'stor'; }, h: s, text: `Byt den lilla energidrycken (80 mg) kl ${s} mot en stor burk (ca 200 mg).`,
-      why: 'Dubbelt så mycket koffein från start betyder dubbelt så mycket kvar vid läggdags – halveringen tar lika lång tid.', miss: 'Halveringen går lika fort, men 200 mg halverat är fortfarande mycket mer än 80 mg halverat.' }; },
+      why: 'Mer än dubbelt så mycket koffein från start (200 mg mot 80 mg) betyder mer än dubbelt så mycket kvar vid läggdags – halveringen tar lika lång tid.', miss: 'Halveringen går lika fort, men 200 mg halverat är fortfarande mycket mer än 80 mg halverat.' }; },
   () => { const pre = BASE(); pre.phone = true; pre.slots[20] = 'gaming';
     return { pre, change: (ev) => { ev.phone = false; }, h: null, text: 'Lägg mobilen i ett annat rum i stället för i sängen.',
       why: 'Utan mobilen i sängen blir det inget ”ett klipp till”, och inget skarpt ljus nära ögonen som skjuter upp melatoninet.', miss: 'Mobilen i sängen tar tid (fler klipp) och håller hjärnan vaken. 1177 råder att ha skärmar i ett annat rum på natten.' }; },
@@ -220,7 +220,7 @@ const K_TASKS = [
       why: 'Hos vuxna är halveringstiden 3–7 h. Med längre halveringstid finns mer koffein kvar vid läggdags, fast drycken är densamma.', miss: 'Människor är olika. Samma burk kan störa en person mycket mer än en annan.' }; },
   () => { const pre = BASE(); pre.slots[20] = 'energi';
     return { pre, change: (ev) => { delete ev.slots[20]; }, h: 20, text: 'Drick vatten i stället för energidrycken kl 20.',
-      why: 'Inget koffein = inget som blockerar tröttheten. Koffein sätter sig i vägen för adenosin, ämnet som gör dig sömnig.', miss: 'Koffein kl 20 finns till stor del kvar 22:30 – bara en halvering har inte ens hunnit ske.' }; },
+      why: 'Inget koffein = inget som blockerar tröttheten. Koffein sätter sig i vägen för adenosin, ämnet som gör dig sömnig.', miss: 'Koffein kl 20 finns till stor del kvar 22:30 – inte ens en halvering har hunnit ske.' }; },
   () => { const pre = BASE(); pre.slots[22] = 'serie'; pre.bed = 1380; const e = pick([19, 20]);
     return { pre, change: (ev) => { delete ev.slots[22]; ev.slots[e] = 'serie'; }, h: e, text: `Titta på serien kl ${e} i stället för kl 22, precis före läggdags.`,
       why: 'Skärm sista timmen räknas extra i modellen: ljus och spänning skjuter upp sömnen.', miss: 'Samma avsnitt – men tidpunkten avgör. 1177 råder: undvik skärm en timme före läggdags.' }; },
@@ -439,7 +439,7 @@ function startKoffein() {
     () => { const D = pick([200, 160, 80]); const T = pick([4, 5, 6]); const k = pick([2, 3]); const ans = k * T;
       return { type: 'num', text: `Hur många timmar tar det tills <b>${D} mg</b> har blivit <b>${fmt(D / 2 ** k, D / 2 ** k % 1 ? 1 : 0)} mg</b>, om halveringstiden är ${T} h?`, ans, unit: 'h',
         why: `${D} → ${halves(k).map((j) => fmt(D / 2 ** (j + 1), D / 2 ** (j + 1) % 1 ? 1 : 0)).join(' → ')}: ${k} halveringar × ${T} h = ${ans} h.`, miss: 'Räkna hur många gånger du halverar, och gånger det med halveringstiden.' }; },
-    () => { const t1 = pick([19, 20]) * 60; const t2 = pick([13, 14]) * 60; const b = 1350; const T = 5; const a = 80 * 0.5 ** ((b - t1) / 300); const c = 200 * 0.5 ** ((b - t2) / 300);
+    () => { const [h1, h2] = pick([[19, 14], [19, 15], [20, 15], [20, 11]]); const t1 = h1 * 60; const t2 = h2 * 60; // pairs whose amounts differ clearly (12–22 mg) const b = 1350; const T = 5; const a = 80 * 0.5 ** ((b - t1) / 300); const c = 200 * 0.5 ** ((b - t2) / 300);
       const r = a > c ? `80 mg kl ${clock(t1)}` : `200 mg kl ${clock(t2)}`; const w = a > c ? `200 mg kl ${clock(t2)}` : `80 mg kl ${clock(t1)}`;
       return { type: 'mc', text: `Vilket ger mest koffein kvar vid läggdags 22:30 (halveringstid 5 h)?`, answers: [r, w, 'Lika mycket', 'Inget av dem – koffeinet är borta'],
         why: `80 mg kl ${clock(t1)} → ca ${Math.round(a)} mg kvar. 200 mg kl ${clock(t2)} → ca ${Math.round(c)} mg kvar. Både mängden och tiden avgör.`, show2: [[80, t1], [200, t2]] }; },
